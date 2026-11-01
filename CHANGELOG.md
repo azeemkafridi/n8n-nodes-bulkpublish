@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.1 (2026-11-01)
+
+### Changed
+- Bulk Operations takes at most 100 post IDs per run, matching the API, which now refuses more with a 400. The node stops with a clear message before sending a larger list, or an empty one; split a larger selection across several items.
+
 ## 1.17.0 (2026-10-09)
 
 ### Added

@@ -61,7 +61,7 @@ export class BulkPublish implements INodeType {
             description:
               'Requires a role with post:approve (owner, admin, approver). The post publishes at its scheduled time, or right away if that time passed less than 15 minutes ago. Approved later than that, If Late decides: publish now, or approve but return it to status "draft" (approvalStatus "approved", scheduledAt unchanged) with the author notified to choose a new time. Left unset, the post\'s own publishWhenApproved decides (publish if true, otherwise draft), so check the returned status. Approving turns Publish When Approved off. Fails with 409 if the post changed since you loaded it (checked when If Unmodified Since is set) or is no longer awaiting approval: get it again and review what is there now.',
           },
-          { name: 'Bulk Operations', value: 'bulk', action: 'Bulk delete or retry posts' },
+          { name: 'Bulk Operations', value: 'bulk', action: 'Bulk delete, retry or reschedule posts' },
           { name: 'Create', value: 'create', action: 'Create a post' },
           { name: 'Delete', value: 'delete', action: 'Delete a post' },
           { name: 'Get', value: 'get', action: 'Get a post' },
@@ -417,7 +417,7 @@ export class BulkPublish implements INodeType {
         default: '',
         required: true,
         displayOptions: { show: { resource: ['post'], operation: ['bulk'] } },
-        description: 'Comma-separated post IDs to act on',
+        description: 'Comma-separated post IDs to act on, at most 100 per run. Split a larger selection across several items.',
       },
       {
         displayName: 'Scheduled At',
@@ -1241,6 +1241,13 @@ export class BulkPublish implements INodeType {
           const action = this.getNodeParameter('bulkAction', i) as string;
           const idsStr = this.getNodeParameter('bulkPostIds', i) as string;
           const postIds = idsStr.split(',').map((s: string) => parseInt(s.trim(), 10)).filter(Boolean);
+          // The endpoint takes 1 to 100 posts per request and refuses more with a 400.
+          if (postIds.length === 0) {
+            throw new NodeOperationError(this.getNode(), 'Post IDs must contain at least one post ID', { itemIndex: i });
+          }
+          if (postIds.length > 100) {
+            throw new NodeOperationError(this.getNode(), `Post IDs can hold at most 100 posts per run (got ${postIds.length}); split them across several items`, { itemIndex: i });
+          }
           const bulkBody: any = { action, postIds };
           if (action === 'reschedule') {
             bulkBody.scheduledAt = this.getNodeParameter('bulkScheduledAt', i) as string;
