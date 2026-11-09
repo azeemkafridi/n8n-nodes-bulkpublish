@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.2 (2026-11-09)
+
+### Changed
+- Platform Specific (JSON) now lists the Snapchat Story and Spotlight options: `link`, `linkStickerText`, `linkStickerPosition`, `overlayText`, `overlayPosition`, and `storyDurationDays` for Stories (1, 2, 3 or 7 days). `saveToProfile` is no longer listed: Snapchat ignores it now, and BulkPublish accepts it without sending it.
+
 ## 1.17.1 (2026-11-01)
 
 ### Changed
