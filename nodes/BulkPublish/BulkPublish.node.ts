@@ -161,6 +161,14 @@ export class BulkPublish implements INodeType {
         description: 'Per-platform text overrides: {"x": "Short", "linkedin": "Long version"}',
       },
       {
+        displayName: 'Platform Media File IDs (JSON)',
+        name: 'platformMediaFileIds',
+        type: 'string',
+        default: '',
+        displayOptions: { show: { resource: ['post'], operation: ['create'] } },
+        description: 'Which of the Media File IDs each platform publishes: {"instagram": [12, 14], "x": [12], "linkedin": []}. A platform that is not listed gets all of the media, in order; an empty list posts it without media. Every ID must also be in Media File IDs. Ignored for threads.',
+      },
+      {
         displayName: 'Post Format',
         name: 'postFormat',
         type: 'options',
@@ -1114,6 +1122,12 @@ export class BulkPublish implements INodeType {
           if (labelStr) body.labels = labelStr.split(',').map((s: string) => parseInt(s.trim(), 10)).filter(Boolean);
           const pcStr = this.getNodeParameter('platformContent', i, '') as string;
           if (pcStr) body.platformContent = JSON.parse(pcStr);
+          const pmStr = this.getNodeParameter('platformMediaFileIds', i, '') as string;
+          if (pmStr) {
+            try { body.platformMediaFileIds = JSON.parse(pmStr); } catch {
+              throw new NodeOperationError(this.getNode(), 'Platform Media File IDs must be valid JSON', { itemIndex: i });
+            }
+          }
           const postFormat = this.getNodeParameter('postFormat', i, 'post') as string;
           if (postFormat !== 'post') body.postFormat = postFormat;
           const postTypeOverrides = this.getNodeParameter('postTypeOverrides', i, '') as string;

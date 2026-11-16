@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0 (2026-11-16)
+
+### Added
+- Post > Create has a **Platform Media File IDs (JSON)** field: choose which of the attached media each platform publishes, e.g. `{"instagram": [12, 14], "x": [12], "linkedin": []}`. A platform that is not listed gets all of the media, as before; an empty list posts it without media. Every ID must also be in Media File IDs.
+
 ## 1.17.2 (2026-11-09)
 
 ### Changed
