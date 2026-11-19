@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.1 (2026-11-19)
+
+### Fixed
+
+- Post > Create: **Platform Specific (JSON)** listed the TikTok privacy values as `SELF_ONLY/PUBLIC/FRIENDS`; `PUBLIC` and `FRIENDS` are refused. It now lists `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR` and `SELF_ONLY`, and says that leaving it out publishes the post as `PUBLIC_TO_EVERYONE`.
+
 ## 1.18.0 (2026-11-16)
 
 ### Added
