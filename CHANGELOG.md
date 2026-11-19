@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.2 (2026-11-19)
+
+### Added
+
+- Post > Create: **Platform Specific (JSON)** lists `instagram.isAiGenerated` and `threads.isAiGenerated`. Set either to `true` to show that network's "AI info" label on the post. Only `true` is sent; leaving it out adds no label.
+
 ## 1.18.1 (2026-11-19)
 
 ### Fixed
