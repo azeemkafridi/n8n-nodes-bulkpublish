@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.18.3 (2026-11-24)
+
+### Changed
+
+- Thread Parts help text: a part may carry a poll (`{"options": [...], "durationMinutes": 1440}`). X and Threads post it on that part, Mastodon only on the first part, Bluesky not at all; a part with a poll cannot have media. The JSON was already passed through as written.
+
+
 ## 1.18.2 (2026-11-19)
 
 ### Added
