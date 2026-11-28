@@ -194,7 +194,7 @@ export class BulkPublish implements INodeType {
         type: 'string',
         default: '',
         displayOptions: { show: { resource: ['post'], operation: ['create'] } },
-        description: 'Platform-specific options. Required: youtube.title (1-100 chars), pinterest.title (1-100 chars), discord.channelId. Optional: x.poll/quoteId/communityId/shareWithFollowers, bluesky.replyAllow/allowQuotes/quoteId/langs/contentLabel, mastodon.poll/sensitive/quoteId, threads.replyControl/pollOptions/linkAttachment/isAiGenerated, instagram.userTags/shareToFeed/locationId/isAiGenerated, facebook.textFormatPresetId, tiktok.sendToDrafts/photoCoverIndex/autoAddMusic, youtube.containsSyntheticMedia/notifySubscribers/license/embeddable/publicStatsViewable/defaultLanguage/defaultAudioLanguage/recordingDate, pinterest.boardSectionId/coverKeyFrameTime, linkedin.documentTitle/poll/reshareId/thumbnailUrl/visibility/disableReshare, tumblr.state/slug/reblogInteraction/reblogUrl, discord.silent/buttons/startThread/threadName/embed/poll/pin/tags, youtube.privacyStatus, youtube.categoryId, youtube.tags, pinterest.boardId, pinterest.link, pinterest.coverImageUrl (video pins — omitted: falls back to the video\'s auto-extracted poster frame), tiktok.privacyLevel (PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR or SELF_ONLY; omitted means PUBLIC_TO_EVERYONE), instagram.collaborators, the LinkedIn article link, gmb.ctaType, mastodon.visibility, tumblr.blogName/title/tags/link/sourceUrl, snapchat.title (saved-story title, 45 chars)/locale (spotlight, default en_US)/link/linkStickerText (40 chars)/linkStickerPosition (top, middle, bottom)/overlayText (on-screen text, 250 chars, no emoji)/overlayPosition (story and spotlight; a video with a link or on-screen text must be vertical 9:16)/storyDurationDays (story only: 1, 2, 3 or 7). Telegram accepts silent, protectContent, pin, threadId, buttons, spoiler, disablePreview and poll. telegram, discord and tumblr nest their options under the BulkPublish channel ID, e.g. {"discord":{"12":{"channelId":"123456789"}}}; a flat object applies to every channel of that platform; snapchat accepts either form.',
+        description: 'Platform-specific options. Required: youtube.title (1-100 chars), pinterest.title (1-100 chars), discord.channelId. Optional: x.poll/quoteId/communityId/shareWithFollowers, bluesky.replyAllow/allowQuotes/quoteId/langs/contentLabel, mastodon.poll/sensitive/quoteId, threads.replyControl/pollOptions/linkAttachment/isAiGenerated, instagram.userTags/shareToFeed/locationId/isAiGenerated, instagram.audio (music on a Reel, post type reel or feed_video only: {"audioId":"123456","audioVolume":80,"videoVolume":50}; audioId is required, volumes are whole numbers 0-100, title/artist are display only; find a track ID with Channel > Get Options on the Instagram channel. Only Instagram accounts connected through Facebook can add music; for any other Instagram account the Reel posts without music), facebook.textFormatPresetId, tiktok.sendToDrafts/photoCoverIndex/autoAddMusic, youtube.containsSyntheticMedia/notifySubscribers/license/embeddable/publicStatsViewable/defaultLanguage/defaultAudioLanguage/recordingDate, pinterest.boardSectionId/coverKeyFrameTime, linkedin.documentTitle/poll/reshareId/thumbnailUrl/visibility/disableReshare, tumblr.state/slug/reblogInteraction/reblogUrl, discord.silent/buttons/startThread/threadName/embed/poll/pin/tags, youtube.privacyStatus, youtube.categoryId, youtube.tags, pinterest.boardId, pinterest.link, pinterest.coverImageUrl (video pins — omitted: falls back to the video\'s auto-extracted poster frame), tiktok.privacyLevel (PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR or SELF_ONLY; omitted means PUBLIC_TO_EVERYONE), instagram.collaborators, the LinkedIn article link, gmb.ctaType, mastodon.visibility, tumblr.blogName/title/tags/link/sourceUrl, snapchat.title (saved-story title, 45 chars)/locale (spotlight, default en_US)/link/linkStickerText (40 chars)/linkStickerPosition (top, middle, bottom)/overlayText (on-screen text, 250 chars, no emoji)/overlayPosition (story and spotlight; a video with a link or on-screen text must be vertical 9:16)/storyDurationDays (story only: 1, 2, 3 or 7). Telegram accepts silent, protectContent, pin, threadId, buttons, spoiler, disablePreview and poll. telegram, discord and tumblr nest their options under the BulkPublish channel ID, e.g. {"discord":{"12":{"channelId":"123456789"}}}; a flat object applies to every channel of that platform; snapchat accepts either form.',
         hint: 'The LinkedIn article link goes in linkedin.url',
       },
       {
@@ -479,6 +479,34 @@ export class BulkPublish implements INodeType {
         required: true,
         displayOptions: { show: { resource: ['channel'], operation: ['mentions'] } },
         description: 'Search query for mentions',
+      },
+      {
+        displayName: 'Options Filters',
+        name: 'optionsFilters',
+        type: 'collection',
+        placeholder: 'Add Filter',
+        default: {},
+        displayOptions: { show: { resource: ['channel'], operation: ['options'] } },
+        options: [
+          {
+            displayName: 'Search',
+            name: 'q',
+            type: 'string',
+            default: '',
+            description: 'Instagram: search music for instagram.audio (leave empty for trending tracks; pass a result\'s ID as audioId). Threads: search places for threads.locationId. Music needs an Instagram account connected through Facebook; other Instagram channels answer with unavailable: "facebook_required".',
+          },
+          {
+            displayName: 'Audio Type',
+            name: 'audioType',
+            type: 'options',
+            options: [
+              { name: 'Music', value: 'music' },
+              { name: 'Original Sound', value: 'original_sound' },
+            ],
+            default: 'music',
+            description: 'Instagram only: search licensed music or original sounds',
+          },
+        ],
       },
 
       // ── Channel Set Operations ───────────────────────────────
@@ -1298,8 +1326,13 @@ export class BulkPublish implements INodeType {
           });
         } else if (operation === 'options') {
           const id = this.getNodeParameter('channelId', i) as number;
+          const filters = this.getNodeParameter('optionsFilters', i, {}) as { q?: string; audioType?: string };
+          const optionsQs: Record<string, string> = {};
+          if (filters.q) optionsQs.q = filters.q;
+          if (filters.audioType) optionsQs.audioType = filters.audioType;
           responseData = await this.helpers.httpRequestWithAuthentication.call(this, credName, {
             method: 'GET', url: `${BASE_URL}/api/channels/${id}/options`, json: true,
+            qs: optionsQs,
           });
         } else if (operation === 'mentions') {
           const id = this.getNodeParameter('channelId', i) as number;

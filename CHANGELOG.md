@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.0 (2026-11-28)
+
+### Added
+
+- Post > Create: **Platform Specific (JSON)** lists `instagram.audio`, music on an Instagram Reel (post type `reel` or `feed_video`): `{"audioId": "123456", "audioVolume": 80, "videoVolume": 50}`. `audioId` is required; the volumes are whole numbers from 0 to 100; `title` and `artist` are display only. Only Instagram accounts connected through Facebook can add music. For any other Instagram account the field is accepted and the Reel posts without music. Music works once connecting Instagram through Facebook is available on your account.
+- Channel > Get Options has **Options Filters**: **Search** (Instagram music search, empty for trending tracks; Threads place search) and **Audio Type** (`music` or `original_sound`, Instagram only). On an Instagram channel the result is `{ type: "audio", items: [{ id, title, artist, ... }] }`; pass an item's `id` as `audioId`. An Instagram channel not connected through Facebook answers `unavailable: "facebook_required"`.
+
+
 ## 1.18.3 (2026-11-24)
 
 ### Changed

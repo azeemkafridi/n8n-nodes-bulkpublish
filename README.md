@@ -53,7 +53,7 @@ owner, admin or approver key for a workflow that must publish on its own.
 - **List** — List all connected social media channels
 - **Get** — Get a channel by ID
 - **Health Check** — Check channel token health
-- **Get Options** — Get platform-specific options (Pinterest boards, YouTube playlists)
+- **Get Options** — Get platform-specific options (Pinterest boards, YouTube playlists, Instagram music for Reels)
 - **Mentions Search** — Search users for @mention (X, Bluesky)
 
 ### Channel Set
